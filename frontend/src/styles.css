@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Utility */
+.card {
+  @apply bg-white/80 backdrop-blur rounded-xl shadow-md border border-slate-200;
+}
+.btn {
+  @apply inline-flex items-center justify-center rounded-md px-4 py-2 font-medium transition;
+}
+.btn-primary {
+  @apply btn bg-brand-600 text-white hover:bg-brand-700;
+}
+.btn-outline {
+  @apply btn border border-brand-600 text-brand-700 hover:bg-brand-50;
+}
+.input {
+  @apply block w-full rounded-md border border-slate-300 focus:border-brand-500 focus:ring-brand-500 px-3 py-2;
+}
+.tag {
+  @apply inline-flex items-center rounded-full bg-brand-100 text-brand-700 px-2 py-0.5 text-xs font-semibold;
+}
+.pill {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
+}
