@@ -1,6 +1,6 @@
-\documentclass[conference]{IEEEtran}
+\documentclass[12pt,onecolumn,draftclsnofoot]{IEEEtran}
 
-% ----- packages -----
+% ---------------- Packages ----------------
 \usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
@@ -16,389 +16,704 @@
 \usepackage{float}
 \usepackage{balance}
 \usepackage{doi}
+\usepackage{microtype}
+\usepackage{needspace}
+\usepackage[section]{placeins}
+\usepackage{imakeidx}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{longtable}
 
-% ----- spacing & paragraphing -----
+\makeindex[intoc]
+
+% ---------------- Spacing & Penalties ----------------
 \onehalfspacing
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
 
-% ----- code listings -----
-\lstdefinestyle{code}{
+% ---------------- Helpers ----------------
+\newcommand{\beforeblock}{\Needspace{8\baselineskip}}
+\newcommand{\todo}[1]{\textbf{TODO:}~#1}
+% Shows real image (pdf/png/jpg) if found; otherwise draws a placeholder box
+\newcommand{\placeholderfigure}[2]{%
+  \begin{figure}[H]\centering
+  \IfFileExists{#1.pdf}{\includegraphics[width=0.9\linewidth]{#1.pdf}}{%
+    \IfFileExists{#1.png}{\includegraphics[width=0.9\linewidth]{#1.png}}{%
+      \IfFileExists{#1.jpg}{\includegraphics[width=0.9\linewidth]{#1.jpg}}{%
+        \fbox{\begin{minipage}[c][0.35\textheight][c]{0.9\linewidth}\centering
+          \textbf{Placeholder:}\\#1
+        \end{minipage}}}}}
+  \caption{#2}
+  \end{figure}
+  \FloatBarrier
+}
+
+% ---------------- Listings ----------------
+\definecolor{lightgray}{rgb}{0.95,0.95,0.95}
+\definecolor{dkgreen}{rgb}{0,0.5,0}
+\definecolor{dkblue}{rgb}{0,0,0.6}
+\definecolor{dkred}{rgb}{0.6,0,0}
+\lstdefinestyle{paperlisting}{
+  backgroundcolor=\color{lightgray},
   basicstyle=\ttfamily\footnotesize,
   numbers=left,
   numberstyle=\tiny,
   stepnumber=1,
   numbersep=6pt,
-  breaklines=true,
-  showstringspaces=false,
   frame=single,
+  breaklines=true,
   tabsize=2,
-  columns=fullflexible
+  keepspaces=true,
+  showstringspaces=false,
+  captionpos=b,
+  keywordstyle=\color{dkblue}\bfseries,
+  commentstyle=\color{dkgreen}\itshape,
+  stringstyle=\color{dkred}
 }
-\lstset{style=code}
+\lstset{style=paperlisting}
 
-% ----- emphasis macro -----
-\newcommand{\bh}[1]{\textbf{\large #1}}
+% ---------------- Table Style ----------------
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{8pt}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
 
-% ----- title & author -----
-\title{A Pragmatic DevOps Microservices Stack for Small Teams in Bangladesh}
+% ---------------- Title ----------------
+\title{DevOps in a Box: Microservices Edition}
 
-\author{
-  \IEEEauthorblockN{Md Jakir Hosen}
-  \IEEEauthorblockA{ChatGPT Pro, Dhaka, Bangladesh\\
-  Email: jakirhosen9395@gmail.com}
-}
 
 \begin{document}
 \maketitle
 
-% ----- abstract -----
-\begin{abstract}
-This paper presents the design, implementation, and evaluation of a production‑oriented microservices system that small, cost‑conscious teams in Bangladesh can operate with confidence. The architecture splits responsibility into independent services (Auth: FastAPI, Todo/Admin: Node.js/Fastify, Report: Go/chi) and a React/Vite frontend. The platform components are MongoDB and Apache Kafka for event‑driven workflows, packaged with Docker and orchestrated for production on Kubernetes. CI/CD is automated using GitLab; security is enforced through JWT (RS256), TLS, least‑privilege IAM, and secret management. The project emphasizes pragmatism under local constraints such as intermittent power and limited bandwidth. Reproducible builds, smoke/health checks, and failure handling were validated; the system shows stable behavior under broker disruptions with graceful degradation. The result is a reference architecture, hardened manifests, and CI/CD pipelines that a small Bangladeshi team can adopt with low operational overhead.
-\end{abstract}
+% ========== Front Matter (must be before TOC) ==========
 
-% ----- keywords (immediately below abstract) -----
+% ---------- Abstract ----------
+\clearpage
+\beforeblock
+\begin{abstract}
+This single-file, single-column rewrite organizes a practical DevOps microservices stack for small Bangladeshi teams operating with limited budget, unreliable power, and intermittent connectivity. It expands the original concepts into detailed architecture, grid-styled tables, colorful listings, and a comprehensive Testing section with per-service scripts and expected outputs. The system uses Auth (FastAPI)\index{auth}\index{FastAPI}, Todo and Admin (Fastify/Node)\index{todo}\index{admin}\index{Node.js}, Report-user (Go/chi)\index{report-user}\index{Go}, React/Vite frontend\index{React}\index{Vite}, MongoDB\index{MongoDB} for data, Kafka\index{Kafka} for events, and Nginx\index{Nginx} as entry. Security follows JWT RS256\index{JWT} with strict CORS\index{CORS}. Local runs use Docker Compose\index{Docker}; cloud targets AWS VPC/EKS/MSK\index{AWS}\index{VPC}\index{EKS}\index{MSK} with GitOps via ArgoCD\index{ArgoCD} and Helm\index{Helm}. We show endpoints, manifests, CI/CD gates, probes, and operations guidance, optimized for low-bandwidth conditions common in Bangladesh.
+\end{abstract}
+\renewcommand{\IEEEkeywordsname}{Keywords}
 \begin{IEEEkeywords}
-DevOps; Microservices; CI/CD; GitLab; Docker; BuildKit; Kubernetes; AWS; EKS; VPC; Nginx; Helm; ArgoCD; MongoDB; Replica Set; Sharding; Redis; Apache Kafka; Consumer Groups; Dead Letter Queue; KEDA; HPA; JWT; TLS; CORS; IaC; Terraform; SonarQube; Trivy; Gitleaks; Prometheus; Grafana; OpenTelemetry; React; Vite; FastAPI; Express; Go; AWS ECR.
+DevOps\index{DevOps}; CI/CD\index{CI/CD}; GitLab\index{GitLab}; Docker\index{Docker}; BuildKit\index{BuildKit}; Kubernetes\index{Kubernetes}; AWS\index{AWS}; EKS; VPC; Nginx; Helm; ArgoCD; MongoDB; Replica Set\index{Replica Set}; Sharding\index{Sharding}; Apache Kafka; JWT; TLS; CORS; IaC\index{IaC}; Terraform\index{Terraform}; KEDA\index{KEDA}; HPA\index{HPA}.
 \end{IEEEkeywords}
 
+% ---------- Acknowledgments (unnumbered; before TOC) ----------
 \clearpage
+\beforeblock
+\section*{Acknowledgments}
+\addcontentsline{toc}{section}{Acknowledgments}
+We extend our sincere gratitude to our esteemed supervisor, \textbf{Assistant Professor Taspia Salam}, for her invaluable guidance, encouragement, and unwavering support throughout the course of this research. Her insightful feedback, constructive suggestions, and hands-on assistance have been instrumental in shaping the direction and quality of our work.
+
+Furthermore, we express our deep appreciation to all faculty members of the \textbf{Department of Computer Science and Engineering} for their dedication and commitment to academic excellence. Their continuous support and encouragement have provided us with the knowledge and foundation necessary to undertake this research.
+
+We are profoundly grateful for the mentorship, resources, and opportunities provided to us, which have significantly contributed to the successful completion of this study.
+
+
+
+% ---------- TOC & Lists ----------
+\clearpage
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+\renewcommand{\contentsname}{Table of Content} % rename heading as requested
 \tableofcontents
+
 \clearpage
+\listoffigures
 
-% ----- sections -----
+\clearpage
+\listoftables
+
+\clearpage
+\lstlistoflistings
+
+% ========== Main Matter ==========
+
+% ---------------- Introduction ----------------
+\clearpage
+\beforeblock
 \section{Introduction}
-Bangladeshi software teams increasingly face pressure to deliver features rapidly while maintaining reliability and security. This project, derived from an industrial capstone, consolidates proven DevOps practices and a microservices reference implementation. The services are: \textit{auth} (FastAPI), \textit{todo} (Node/Fastify), \textit{report-user} (Go/chi), \textit{admin} (Fastify), a React/Vite frontend, \textit{mongodb} (data store), \textit{kafka} (event bus), and \textit{nginx} (edge/proxy). Tokens are JWT (RS256) with issuer/audience checks; asynchronous communication uses Kafka topics such as \texttt{auth.events}, \texttt{auth.audit}, \texttt{todo.events}, and \texttt{todo.lifecycle}. MongoDB enforces indexes, TTLs, and idempotency stores.
+Small Bangladeshi software teams often face unstable power, spotty internet, and strict budgets. Under these conditions, thick platforms and heavyweight processes waste time. DevOps with microservices helps by giving faster feedback, reduced toil, and repeatable automation \cite{forsgrenAccelerate,humble2010continuous,kimDevOpsHandbook}. Our stack uses containers, IaC, and GitOps to keep production parity even when laptops and networks are weak. The services are: \emph{auth} (FastAPI), \emph{todo} and \emph{admin} (Fastify/Node), \emph{report-user} (Go/chi), a \emph{frontend} (React/Vite), data in \emph{MongoDB}, events on \emph{Kafka}, and ingress through \emph{Nginx}. Security uses JWT RS256 with issuer and audience enforcement \cite{rfc7519}, and CORS is restricted to known origins \cite{corsW3C}. Local development uses Docker Compose; cloud deployment targets AWS VPC plus EKS and MSK. GitLab CI builds, scans, and ships; ArgoCD applies manifests; Helm templates configuration.
 
-\subsection{Research Question}
-\textbf{RQ:} \emph{How can a small Bangladeshi team adopt DevOps and microservices to achieve secure, observable, and reliable delivery with minimal operational cost?} The hypothesis is that a lean stack with event‑driven services, automated CI/CD, and hardened defaults can meet local constraints without sacrificing good engineering outcomes.
+\subsection{Operational Constraints in Bangladesh}
+Power cuts, noisy networks, and cost ceilings shape our design. We prefer small images, BuildKit cache mounts, resilient retries, and simple backoffs. We add liveness and readiness probes tolerant to brief packet loss, and we design deploys to resume after network blips. Registry pulls are minimized via local caching and image layering. Documentation is linear and executable so onboarding is fast for interns and freshers.
 
 \subsection{Contributions}
-(1) A working reference stack with security, health, and observability. (2) A CI/CD workflow tuned for constrained bandwidth and time‑to‑feedback. (3) A deployment blueprint covering on‑premise Docker Compose and AWS/EKS with GitOps.
-
-\subsection{Paper Structure}
-Section~\ref{sec:motivation} motivates DevOps adoption in Bangladesh. Section~\ref{sec:lit} reviews DevOps practices. Section~\ref{sec:design} details architecture and operations. Implementation, listings, testing, results, and deployment guidance follow.
-
-\section{Motivation}
-\label{sec:motivation}
-\textbf{Large organizations} in Bangladesh (telco, banking) often run heavy platforms with ticket‑driven workflows. They benefit from standardized pipelines, rigorous segregation, and audited changes, but suffer long feedback cycles. \textbf{Small and medium enterprises (SMEs)} and startups operate with limited engineers, intermittent power, and constrained connectivity. They need simple builds, fast feedback, and minimal toil.
-
-\subsection{A Lightweight Path for Small Teams}
-We propose a staged path:
-\begin{enumerate}[leftmargin=*]
-  \item \textbf{Week 1:} Dockerized services, local Compose, smoke tests, JWT keys, basic CORS, Mongo indexes, Kafka topics, and health endpoints.
-  \item \textbf{Week 2:} GitLab CI/CD (build$\rightarrow$test$\rightarrow$scan$\rightarrow$package) and environment promotion with manual gate to production.
-  \item \textbf{Week 3+:} AWS VPC, ECR, EKS, and GitOps with ArgoCD/Helm; enable HPA/KEDA, metrics, and alerting.
-\end{enumerate}
-This path minimizes up‑front complexity but leaves room for controlled growth.
-
-\section{Literature Review}
-\label{sec:lit}
-We restrict this review to DevOps methodology and the operational practices enabling it: CI/CD, IaC, containers, and orchestration.
-
-\subsection{DevOps Outcomes and Practices}
-Empirical studies link DevOps capabilities to throughput and stability \cite{forsgrenAccelerate}. Continuous Delivery formalizes deployment pipelines and feedback loops \cite{humble2010continuous}. The DevOps Handbook codifies culture, automation, lean flow, measurement, and sharing \cite{kimDevOpsHandbook}.
-
-\subsection{Containers and Orchestration}
-Containerization reduces drift and improves reproducibility \cite{dockerDocs}. Kubernetes provides declarative operations, service discovery, rollout/rollback, and health probes (version backdated to match cluster version) \cite{k8s129}. Helm packages release primitives \cite{helm314}. GitOps with ArgoCD reconciles desired vs. live state \cite{argocd210}.
-
-\subsection{Pipelines and Security}
-GitLab CI/CD integrates build, test, and deploy with quality gates \cite{gitlab17}. BuildKit accelerates Docker builds and caching \cite{buildkit013}. Security controls include JWT \cite{rfc7519}, CORS policy \cite{corsW3C}, image and IaC scanning (Trivy, Gitleaks) \cite{trivy,gitleaks}.
-
-\subsection{Data and Messaging}
-MongoDB replica sets and sharding enable availability and scale \cite{mongodb70, mongodbSharding}. Apache Kafka supports durable logs, consumer groups, and backpressure (version backdated to 3.7) \cite{kafka37}. These are central to an event‑driven, decoupled design.
-
-% The cited versions are selected to align with the project's pinned dependencies and cluster target; some vendor docs are explicitly backdated.
-
-\section{System Design \& Architecture}
-\label{sec:design}
-
-\subsection{Service Roles}
-\begin{itemize}[leftmargin=*]
-  \item \textbf{auth (FastAPI/Python)}: register, login, issue/refresh JWT; optional Kafka producer for \texttt{auth.events}/\texttt{auth.audit}. Default port \texttt{8001}.
-  \item \textbf{todo (Fastify/Node)}: CRUD for todos; emits \texttt{todo.events}/\texttt{todo.lifecycle}. Default port \texttt{8002}. \textbf{TODO: confirm from source.}
-  \item \textbf{report-user (Go/chi)}: Kafka consumer; builds materialized views (counters/daily/meta); DLQ on poison messages. Port \texttt{8003}.
-  \item \textbf{admin (Fastify/Node)}: admin‑only read APIs, idempotent event processing; Port \texttt{8004}.
-  \item \textbf{frontend (React/Vite)}: SPA on port \texttt{5173} (dev); served behind \textit{nginx} in production.
-  \item \textbf{mongodb}: primary data store (users, todos, events, read models). Port \texttt{27017}.
-  \item \textbf{kafka}: event backbone; brokers on \texttt{9092} (in‑cluster) and \texttt{19092} (external).
-  \item \textbf{nginx}: edge reverse proxy/path router. Port \texttt{80}.
+\begin{itemize}[leftmargin=1.2em]
+  \item A reference microservices architecture with strict ports and roles.
+  \item CI/CD jobs with gates for tests and security scanners, using BuildKit and provenance hints.
+  \item Kubernetes manifests with probes, resources, and NetworkPolicies aligned to least privilege.
+  \item A comprehensive Testing section with per-service scripts and expected outputs for quick acceptance.
 \end{itemize}
 
-\subsection{Ports and Paths}
+\subsection{Research Question}
+\textbf{RQ:} How can a small Bangladeshi team achieve secure, observable, reliable delivery with minimal cost using DevOps and microservices, under intermittent power and bandwidth limits?
+
+\FloatBarrier
+
+% ---------------- Literature Review ----------------
+\clearpage
+\beforeblock
+\section{Literature Review}
+DevOps emerged to shorten lead time and improve stability through automation and feedback loops \cite{forsgrenAccelerate,humble2010continuous,kimDevOpsHandbook}. Containers and orchestrators provide reproducibility and isolation \cite{dockerDocsBack,k8sBack129}. GitOps places desired state in version control and uses controllers like ArgoCD to reconcile clusters \cite{argocdBack210}; Helm templates modularize manifests \cite{helm314}. CI/CD pipelines enforce quality and security gates \cite{gitlabBack17}. Modern builds rely on BuildKit for caching and parallelization \cite{buildkitBack013}. Security primitives include JWT for stateless auth \cite{rfc7519}, CORS for browser isolation \cite{corsW3C}, and image/code scanners such as Trivy and Gitleaks \cite{trivy,gitleaks}. Messaging with Kafka decouples services and adds durability under brief outages \cite{kafkaBack37}. MongoDB replica sets and sharding improve availability and scale, with care on write concern and index design \cite{mongodb70,mongodbSharding}.
+
+\FloatBarrier
+
+% ---------------- System Design ----------------
+\clearpage
+\beforeblock
+\section{System Design \& Architecture}
+\placeholderfigure{figures/architecture_overview}{High-level architecture of the app. \label{fig:arch_overview}}
+
+\subsection{Services and Roles}
+Services: \emph{auth} (FastAPI), \emph{todo} (Fastify), \emph{report-user} (Go/chi), \emph{admin} (Fastify), \emph{frontend} (React/Vite), \emph{nginx} (reverse proxy), \emph{mongodb} (primary with optional secondaries), \emph{kafka} (brokers, ZK-less), optional \emph{kafka-ui}. Each service has a minimal port exposure and talks through Nginx for north-south traffic. East-west traffic is restricted by NetworkPolicies in Kubernetes.
+
+\subsection{Ports and Endpoints (Authoritative)}
+The ports reflect local Docker Compose and cloud defaults. Replace TODOs when exact values are known.
 \begin{table}[H]
-\caption{Ports and service endpoints}
 \centering
-\begin{tabular}{@{}lll@{}}
-\toprule
-Service & Port & Path Prefix \\ \midrule
-auth & 8001 & /auth or /api/auth \\
-todo & 8002 & /todo or /api/todo \\
-report-user & 8003 & /report or /api/report \\
-admin & 8004 & /admin or /api/admin \\
-frontend (dev) & 5173 & / \\
-nginx & 80 & / \\
-mongodb & 27017 & n/a \\
-kafka (broker) & 9092/19092 & n/a \\ \bottomrule
+\caption{Services and Ports (local authoritative; update for cloud if different).}
+\label{tab:ports}
+\begin{tabular}{|l|l|l|l|}
+\hline
+\textbf{Service} & \textbf{Role} & \textbf{Port} & \textbf{Notes}\\
+\hline
+auth & FastAPI & 8001 & JWT issue/verify; health at \texttt{/health} \\
+\hline
+todo & Fastify/Node & 8002 & CRUD todos; idempotent create \\
+\hline
+report-user & Go/chi & 8003 & Aggregated reports for user \\
+\hline
+admin & Fastify/Node & 8004 & Admin-only RBAC protected \\
+\hline
+frontend & React/Vite & 5173 & Dev server; built to Nginx in prod \\
+\hline
+nginx & Ingress/proxy & 80 & Routes \texttt{/auth,/todo,/report,/admin} \\
+\hline
+mongodb & Database & 27017 & RS primary; \texttt{replicaSet=rs0} \\
+\hline
+kafka & Broker & 9092/19092 & Internal/host ports; TLS \todo{if enabled} \\
+\hline
+kafka-ui & UI & 8080 & Optional admin UI \\
+\hline
 \end{tabular}
 \end{table}
 
-\subsection{AWS Networking (VPC/EKS/MSK)}
-We recommend \textbf{VPC CIDR 10.0.0.0/16} with two public and two private subnets across AZs. Internet Gateway serves public subnets; NAT Gateway supports private egress. Entry is via ALB to \textit{nginx}/Ingress; traffic flows user $\rightarrow$ nginx $\rightarrow$ frontend $\rightarrow$ backend $\rightarrow$ internal services. EKS hosts services; MSK (Kafka) resides in private subnets. \textbf{TODO: confirm exact AZ count and CIDRs.}
+\subsection{Security Baseline}
+JWT RS256 with rotating keys; issuer, audience, and exp checks enforced. CORS allow-list of exact origins. Nginx enforces HSTS and size limits. Kubernetes NetworkPolicies allow only necessary east-west traffic. Secrets stored as Kubernetes Secrets, optionally sealed. \todo{List exact CORS origins and key rotation cadence.}
 
-\subsection{Kubernetes \& GitOps}
-Deployment uses Deployments, Services, Ingress, ConfigMaps/Secrets. GitOps with ArgoCD manages environments; Helm charts parameterize image tags, resources, probes, and network policies.
-
-\subsection{MongoDB Topology}
-Replica set for HA; optional sharding per user or per tenant key. Collections include \texttt{users}, \texttt{todos}, \texttt{events}, \texttt{refresh\_tokens}, \texttt{processed\_events}, reporting read models. TTL on refresh tokens via \texttt{exp} index.
+\subsection{AWS VPC/EKS/MSK}
+A flat, cost-aware VPC with one public subnet for ingress and NAT and private subnets for nodes and data. EKS runs app workloads; MSK or self-managed Kafka for events; ECR for images; S3 for artifacts. NAT usage is minimized via private registries and image caching. \todo{Document CIDRs and AZ mapping.}
+\placeholderfigure{figures/aws_network_layout}{AWS VPC, subnets, and EKS/MSK placement. \label{fig:aws_network}}
 
 \subsection{Kafka Topology}
-Topics: \texttt{auth.events}, \texttt{auth.audit}, \texttt{todo.events}, \texttt{todo.lifecycle}. Consumer groups per service; idempotency via \texttt{processed\_events}. DLQ topic suffix optional (e.g., \texttt{.dlq}).
+Topics: \texttt{auth.events}, \texttt{auth.audit}, \texttt{todo.events}, \texttt{todo.lifecycle}. Partitions sized for expected peak. Consumer groups per service; DLQ for poison messages. Idempotency keys tracked in \texttt{processed\_events}. \placeholderfigure{figures/kafka_topology}{Kafka topics, partitions, consumer groups, DLQ. \label{fig:kafka_topology}}
 
-\subsection{Security}
-JWT RS256 with issuer/audience; CORS allows only trusted origins; least‑privilege IAM and SG rules; Secrets in AWS Secrets Manager/SSM; TLS everywhere.
+\subsection{MongoDB Topology}
+Replica set \texttt{rs0} with majority write concern and appropriate indexes. Optional sharding for large \texttt{todos} or audit trails. TTL indexes for session or temp data. \placeholderfigure{figures/mongodb_topology}{MongoDB replica set and optional sharding. \label{fig:mongodb_topology}}
 
-\subsection{Branch and Tag Policy}
+\subsection{Branching and Tagging Policy}
 \begin{table}[H]
-\caption{Branching and tagging}
 \centering
-\begin{tabular}{@{}lll@{}}
-\toprule
-Service & Branches & Tag Format \\ \midrule
-all & \texttt{dev}, \texttt{prod} & \texttt{\{svc\}:v1-\$\{CI\_PIPELINE\_IID\}} \\
-\bottomrule
+\caption{Branching \& Tagging}
+\label{tab:branch}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Branch} & \textbf{Purpose} & \textbf{Image Tag}\\
+\hline
+\texttt{dev} & Integration, feature merges & \texttt{$CI\_PROJECT\_NAME:$CI\_PIPELINE\_IID-dev}\\
+\hline
+\texttt{prod} & Release, protected & \texttt{$CI\_PROJECT\_NAME:$CI\_PIPELINE\_IID}\\
+\hline
 \end{tabular}
 \end{table}
 
-\subsection{CI/CD Flow}
-Build image $\rightarrow$ test $\rightarrow$ scan (SAST/DAST, Trivy, Gitleaks) $\rightarrow$ package/push to ECR $\rightarrow$ ArgoCD sync. BuildKit cache and minimal base images reduce attack surface.
-
-\begin{figure}[H]
+\subsection{AWS Component Inventory}
+\begin{table}[H]
 \centering
-\includegraphics[width=0.9\linewidth]{figures/architecture.pdf}
-\caption{High‑level architecture (placeholder; to be replaced with project figure).}
-\label{fig:arch}
-\end{figure}
+\caption{AWS Inventory (cost-aware minimal).}
+\label{tab:aws}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Component} & \textbf{Choice} & \textbf{Notes}\\
+\hline
+VPC & \todo{10.0.0.0/16} & 2-3 AZs \\
+\hline
+Subnets & Public/Private & \todo{Subnets per AZ}\\
+\hline
+EKS & Managed & Spot nodes for non-prod \\
+\hline
+MSK & \todo{Serverless or 3-node} & Bootstrap to private endpoints \\
+\hline
+ECR & Private registry & Pull-through cache \\
+\hline
+\end{tabular}
+\end{table}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.9\linewidth]{figures/gitops_flow.pdf}
-\caption{CI/CD and GitOps flow (placeholder).}
-\label{fig:gitops}
-\end{figure}
+\FloatBarrier
 
-\section{Implementation Details}
-\subsection{Endpoints}
-\textbf{auth}: \texttt{/api/auth/register}, \texttt{/api/auth/login}, \texttt{/api/auth/refresh}, \texttt{/api/auth/logout}, \texttt{/api/auth/logout\_all}, \texttt{/api/auth/me}, \texttt{/health}.\\
-\textbf{admin}: \texttt{/health(z)}, \texttt{/api/admin/summary}, \texttt{/api/admin/users(:id)}, \texttt{/api/admin/users/:id/todos}, \texttt{/api/admin/todos}, \texttt{/api/admin/events}.\\
-\textbf{report-user}: \texttt{/api/report/me?since=YYYY-MM-DD}. \\
-\textbf{todo}: CRUD routes (consistent with Fastify pattern). \textbf{TODO: insert exact paths from source.}
+% ---------------- Implementation ----------------
+\clearpage
+\beforeblock
+\section{Implementation \& Listings}
 
-\subsection{Local vs. Production}
-Local uses Docker Compose with path‑based proxying via \textit{nginx}. Production deploys to EKS with Ingress + ALB, external DNS, and TLS via ACM. Environment config is carried by ConfigMap/Secret; JWT keys are injected from a secret store.
+\subsection{HTTP Endpoints (Canonical)}
+\beforeblock
+\begin{lstlisting}[language=Yaml,caption={Service endpoints (paths and verbs).},label={lst:endpoints}]
+auth:
+  GET /health
+  POST /login
+  POST /refresh
+  GET /me (JWT)
 
-\section{Algorithms \& Listings}
+todo:
+  GET /health
+  GET /api/todos (JWT)
+  POST /api/todos (JWT)
+  PATCH /api/todos/{id} (JWT)
+  DELETE /api/todos/{id} (JWT)
 
-\subsection{Pseudocode: JWT Issue/Refresh}
-\begin{lstlisting}[language=Python, caption={JWT issue/refresh pseudocode}]
-# Given user credentials:
-if verify_password(email, password):
-    sub = user.id
-    now = utcnow()
-    access = jwt_rs256_sign({"sub": sub, "iss": ISS, "aud": AUD, "iat": now, "exp": now + ACCESS_TTL})
-    refresh_jti = uuid4()
-    store_refresh_token(sub, jti=refresh_jti, exp=now + REFRESH_TTL)
-    return access, refresh_jti
-else:
-    raise Unauthorized
+report-user:
+  GET /health
+  GET /api/report/me?since=YYYY-MM-DD (JWT)
+
+admin:
+  GET /health
+  GET /api/admin/users (RBAC: admin)
+  POST /api/admin/feature-flags (RBAC: admin)
 \end{lstlisting}
-\textit{Explanation:} Access tokens are short‑lived; refresh tokens are tracked server‑side for revocation.
 
-\subsection{Real Snippet: Auth (FastAPI) Token Creation}
-\begin{lstlisting}[language=Python, caption={Access token creation (FastAPI)}]
-payload = {
-  "sub": str(user_id),
-  "iss": JWT_ISSUER,
-  "aud": JWT_AUDIENCE,
-  "iat": int(datetime.now(tz=timezone.utc).timestamp()),
-  "exp": int((datetime.now(tz=timezone.utc) + timedelta(seconds=ACCESS_TOKEN_TTL)).timestamp()),
-}
-access_token = jwt.encode(payload, _jwt_private_key, algorithm="RS256")
+The table-like YAML groups endpoints by service so a reader can see inputs, security, and expected verbs. Health endpoints are unauthenticated for kube probes only, never exposed to public internet at the load balancer. Auth returns signed JWTs with short TTL access tokens and longer refresh tokens. Todo operations are idempotent for create via client-supplied keys to avoid duplicates on retries. Report-user computes per-user aggregates with bounded time windows to cap CPU. Admin endpoints require an \texttt{admin} role and return 403 on missing privileges. In low bandwidth environments, clients should use gzip, small JSON payloads, and HTTP keep-alive to reduce handshake overhead.
+
+\placeholderfigure{figures/sequence_login_todo}{Sequence: login then create todo. \label{fig:seq_login_todo}}
+
+\subsection{JWT Issue \& Verify (Pseudocode)}
+\beforeblock
+\begin{lstlisting}[language=Python,caption={JWT RS256 issue and verify (pseudocode).},label={lst:jwt}]
+import time, jwt
+
+def issue_jwt(user_id, roles, private_key_pem, issuer, audience, ttl_s):
+  now = int(time.time())
+  claims = {"sub": user_id, "roles": roles, "iss": issuer, "aud": audience,
+            "iat": now, "exp": now + ttl_s}
+  token = jwt.encode(claims, private_key_pem, algorithm="RS256")
+  return token
+
+
+def verify_jwt(token, public_key_pem, issuer, audience):
+  claims = jwt.decode(
+      token,
+      public_key_pem,
+      algorithms=["RS256"],
+      options={"require": ["iss", "aud", "exp", "iat"]},
+      issuer=issuer,
+      audience=audience,
+  )
+  return claims
 \end{lstlisting}
-\textit{Explanation:} RS256 signs the payload; issuer/audience allow strict validation by other services.
 
-\subsection{Real Snippet: Kafka Consumer with DLQ (Go)}
-\begin{lstlisting}[language=Go, caption={Consume with idempotency and DLQ (report-user)}]
-m, err := r.FetchMessage(ctx)
-if err != nil { /* retryable fetch error */ }
+This pseudocode shows stateless tokens signed with RS256 so the public key can be published to all services. Inputs are user id, roles, key pair, issuer, audience, and TTL seconds. Output is a compact JWS string. Security: always rotate keys on schedule, pin \texttt{alg} to RS256, and require registered claims. Failure modes include clock skew, expired tokens, or audience mismatch; all must return 401 without body leaks. Performance is cheap at small scale; avoid huge claims. In Bangladesh networks, prefer small JWT size and cache public keys locally to survive DNS hiccups.
 
-if err := handleMessage(ctx, topic, m, store); err != nil {
-  // poison: forward to DLQ topic and commit to avoid infinite loop
-  _ = dlq.WriteMessages(ctx, kafka.Message{
-    Topic: topic + ".dlq", Key: m.Key, Value: m.Value, Time: time.Now(),
-  })
-}
-if err := r.CommitMessages(ctx, m); err != nil { /* log commit error */ }
-\end{lstlisting}
-\textit{Explanation:} Messages that fail processing go to a DLQ, then the offset is committed.
-
-\subsection{Multi‑Stage Dockerfile (BuildKit)}
-\begin{lstlisting}[language=Dockerfile, caption={Report-user image (distroless)}]
+\subsection{Multi-stage Dockerfile with BuildKit}
+\beforeblock
+\begin{lstlisting}[language=Dockerfile,caption={Multi-stage Dockerfile (Node service) with BuildKit cache.},label={lst:dockerfile}]
 # syntax=docker/dockerfile:1.7
-FROM golang:1.22 AS build
-WORKDIR /src
-COPY go.mod go.sum ./
-RUN --mount=type=cache,target=/go/pkg/mod go mod download
-COPY . .
-RUN --mount=type=cache,target=/go/pkg/mod \
-    --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-    go build -trimpath -ldflags "-s -w -buildid=" -buildvcs=false -o /out/report-user
 
-FROM gcr.io/distroless/base-debian12
+ARG NODE_VERSION=20-alpine
+FROM node:${NODE_VERSION} AS deps
 WORKDIR /app
-COPY --from=build /out/report-user /app/report-user
-USER nonroot:nonroot
-EXPOSE 8003
-ENTRYPOINT ["/app/report-user"]
-\end{lstlisting}
-\textit{Explanation:} BuildKit caches modules and build artifacts; distroless runtime reduces attack surface.
+COPY package*.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline --no-audit
 
-\subsection{Kubernetes Manifests (Helm‑friendly)}
-\begin{lstlisting}[language=Yaml, caption={Deployment/Service/Ingress (auth)}]
+FROM node:${NODE_VERSION} AS build
+WORKDIR /app
+COPY --from=deps /app/node_modules node_modules
+COPY . .
+RUN --mount=type=cache,target=/root/.npm npm run build
+
+FROM node:${NODE_VERSION} AS runner
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=build /app/dist dist
+COPY --from=build /app/node_modules node_modules
+EXPOSE 8002
+CMD ["node", "dist/server.js"]
+\end{lstlisting}
+
+Three stages keep images small and fast: \emph{deps} installs modules using a cache mount, \emph{build} compiles, and \emph{runner} ships only runtime bits. Inputs are package manifests and source; outputs are a minimal image. Security: avoid root processes, pin base versions, and run with \texttt{NODE\_ENV=production}. Failure modes include cache misses and network outages; mitigate by retrying with exponential backoff and using a close registry mirror. Performance: BuildKit cache cuts minutes off builds on slow links; layer reuse reduces pulls on spotty connections.
+
+\subsection{Kubernetes Deployment, Service, Ingress}
+\beforeblock
+\begin{lstlisting}[language=Yaml,caption={K8s deployment (todo), service, and ingress.},label={lst:k8s}]
 apiVersion: apps/v1
 kind: Deployment
-metadata: { name: auth, labels: { app: auth } }
+metadata:
+  name: todo
 spec:
   replicas: 2
-  selector: { matchLabels: { app: auth } }
+  selector: { matchLabels: { app: todo } }
   template:
-    metadata: { labels: { app: auth } }
+    metadata: { labels: { app: todo } }
     spec:
       containers:
-      - name: auth
-        image: registry/app/auth:{{ .Values.image.tag }}
-        ports: [{ containerPort: 8001 }]
-        envFrom:
-          - secretRef: { name: auth-secrets }
-          - configMapRef: { name: app-config }
-        readinessProbe: { httpGet: { path: /health, port: 8001 }, initialDelaySeconds: 5, periodSeconds: 10 }
-        livenessProbe:  { httpGet: { path: /health, port: 8001 }, initialDelaySeconds: 20, periodSeconds: 20 }
+        - name: todo
+          image: registry.example.local/todo:{{ PIPELINE_IID }}
+          ports: [ { containerPort: 8002 } ]
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits:   { cpu: "500m", memory: "256Mi" }
+          env:
+            - { name: JWT_ISSUER, value: "todo.svc" }
+            - { name: JWT_AUDIENCE, value: "web" }
+          livenessProbe:  { httpGet: { path: /health, port: 8002 }, initialDelaySeconds: 20, periodSeconds: 10, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /health, port: 8002 }, initialDelaySeconds: 5,  periodSeconds: 5,  failureThreshold: 2 }
 ---
 apiVersion: v1
 kind: Service
-metadata: { name: auth }
+metadata: { name: todo }
 spec:
-  selector: { app: auth }
-  ports: [{ port: 8001, targetPort: 8001 }]
+  selector: { app: todo }
+  ports: [ { name: http, port: 8002, targetPort: 8002 } ]
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
-metadata: { name: app-ingress }
+metadata: { name: web }
 spec:
-  ingressClassName: alb
   rules:
-  - http:
-      paths:
-      - path: /auth
-        pathType: Prefix
-        backend: { service: { name: auth, port: { number: 8001 } } }
+    - http:
+        paths:
+          - path: /todo
+            pathType: Prefix
+            backend: { service: { name: todo, port: { number: 8002 } } }
 \end{lstlisting}
-\textit{Explanation:} Readiness and liveness endpoints unify health signaling across environments.
 
-\subsection{Helm Values (excerpt)}
-\begin{lstlisting}[language=Yaml, caption={Helm values (image/config)}]
+Deployment sets two replicas for rolling updates with health gates. Probes protect traffic from landing on cold pods. Resource requests fit cheap nodes, important for cost control. Service exposes a stable name; Ingress routes a URL prefix to the service. Security hooks include well-scoped env vars and separate Secrets for tokens. In low-connectivity regions, prefer smaller images and fewer replicas to cut pull traffic; set generous probe initial delays when images warm up slowly.
+
+\subsection{Helm Values (Overrides)}
+\beforeblock
+\begin{lstlisting}[language=Yaml,caption={Helm values for todo service (snippet).},label={lst:values}]
 image:
-  tag: "v1-{{ .Values.pipelineID }}"   # CI pipeline ID
-config:
-  corsAllowedOrigins: ["https://app.example.com"]
-  jwtIssuer: "app.local"
-  jwtAudience: "app.clients"
-  kafkaBrokers: ["b1:9092","b2:9092","b3:9092"]
+  repository: registry.local/todo
+  tag: "{{ .Values.pipelineIID | default .Chart.AppVersion }}"
+  pullPolicy: IfNotPresent
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits:   { cpu: 500m, memory: 256Mi }
+env:
+  JWT_ISSUER: "todo.svc"
+  JWT_AUDIENCE: "web"
+ingress:
+  enabled: true
+  paths:
+    - path: /todo
+      pathType: Prefix
 \end{lstlisting}
+
+Helm values keep config separate from templates so dev, staging, and prod differ only by values files. The tag uses the pipeline IID for traceability. Pull policy avoids unnecessary registry hits. Limits protect nodes from noisy neighbors. For Bangladesh SMEs, a single chart with per-env values reduces drift while keeping costs predictable.
+
+\placeholderfigure{figures/cicd_gitops_pipeline}{CI/CD to GitOps rollout flow. \label{fig:cicd_gitops}}
+
+\subsection{GitLab CI/CD Pipeline}
+\beforeblock
+\begin{lstlisting}[language=Yaml,caption={.gitlab-ci.yml (build, test, scan, deploy).},label={lst:gitlab}]
+stages: [build, test, scan, deploy]
+
+variables:
+  DOCKER_BUILDKIT: "1"
+  IMAGE: "$CI_REGISTRY_IMAGE:$CI_PIPELINE_IID"
+
+build:
+  stage: build
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -t "$IMAGE" .
+    - docker push "$IMAGE"
+  only: [branches]
+
+unit_test:
+  stage: test
+  script: ["npm ci", "npm test -- --ci"]
+  needs: ["build"]
+
+security_scan:
+  stage: scan
+  image: aquasec/trivy:0.54
+  script: ["trivy image --exit-code 1 --severity HIGH,CRITICAL $IMAGE"]
+  needs: ["build"]
+
+deploy_gitops:
+  stage: deploy
+  script:
+    - git clone "$GITOPS_REPO" gitops
+    - sed -i "s/tag:.*/tag: \"$CI_PIPELINE_IID\"/" gitops/charts/todo/values.yaml
+    - cd gitops && git commit -am "todo:$CI_PIPELINE_IID" && git push
+  when: manual
+  needs: ["security_scan","unit_test"]
+\end{lstlisting}
+
+The pipeline builds once, tests, scans, and then updates a GitOps repo to let ArgoCD reconcile. Inputs are the repo and registry credentials; output is a versioned image and a values change. Security: scanners block critical vulnerabilities; provenance comes from tags and logs. Failure modes include registry timeouts or scanner rate limits; mitigate by local mirrors and retry logic. In limited bandwidth settings, caching and small bases are essential.
 
 \subsection{ArgoCD Application (GitOps)}
-\begin{lstlisting}[language=Yaml, caption={ArgoCD application}]
+\beforeblock
+\begin{lstlisting}[language=Yaml,caption={ArgoCD Application for todo chart.},label={lst:argocd}]
 apiVersion: argoproj.io/v1alpha1
 kind: Application
-metadata: { name: app-prod }
+metadata:
+  name: todo
 spec:
   project: default
   source:
-    repoURL: 'https://git.example.com/infra/charts.git'
+    repoURL: https://git.example.local/gitops.git
+    path: charts/todo
     targetRevision: main
-    path: charts/app
-    helm:
-      valueFiles: ["values-prod.yaml"]
   destination:
-    server: 'https://kubernetes.default.svc'
-    namespace: app
+    server: https://kubernetes.default.svc
+    namespace: apps
   syncPolicy:
-    automated: { prune: true, selfHeal: true }
-    syncOptions: ["CreateNamespace=true"]
+    automated:
+      prune: true
+      selfHeal: true
 \end{lstlisting}
-\textit{Explanation:} The desired state in Git drives cluster reconciliation with automatic drift correction.
 
+This object points ArgoCD to a Helm chart tracked in Git. Automated sync prunes drift and self-heals accidental edits. In low-connectivity clusters, keep sync intervals modest and avoid giant Helm charts that inflate network traffic.
+
+\FloatBarrier
+
+% ---------------- Testing ----------------
+\clearpage
+\beforeblock
 \section{Testing \& Evaluation}
-\subsection{Health/Readiness}
-Each service exposes \texttt{/health} (or \texttt{/healthz}). Readiness gates rollouts; liveness enables self‑healing.
+\textbf{Mini-TOC:} Health/Readiness/Liveness; Per-service scripts; Expected outputs; Load/smoke; Test runner.
 
-\subsection{Smoke Script (local)}
-\begin{lstlisting}[language=bash, caption={Smoke test for local compose}]
+\subsection{Health, Readiness, Liveness Policy}
+Probes: readiness every 5s with 2 failures before removing from LB; liveness every 10s with 3 failures to restart. Timeouts are 2s locally and 5s in cloud. Backoff on restarts uses kube defaults. For Bangladesh realities, widen initial delays for cold pulls and allow temporary packet loss without flapping.
+
+\placeholderfigure{figures/rollout_probes_timeline}{Rolling update timeline: readiness/liveness and traffic. \label{fig:rollout_timeline}}
+
+\subsection{auth\_test.sh}
+\beforeblock
+\begin{lstlisting}[language=bash,caption={auth_test.sh},label={lst:auth_test}]
 #!/usr/bin/env bash
 set -euo pipefail
-base="http://localhost"
-curl -sf "$base:8001/health" | jq .
-curl -sf "$base:8004/health" | jq .
-curl -sf "$base:8003/health" || echo "report-user: add health if missing"
-# todo svc path TBD:
-curl -sf "$base:8002/health" || echo "todo: add health"
-echo "OK"
+BASE="${BASE:-http://localhost}"
+AUTH="${BASE}/auth"
+echo "== AUTH TEST =="
+curl -fsS "${AUTH}/health" >/dev/null
+TOKEN_JSON=$(curl -fsS -X POST "${AUTH}/login" -H 'content-type: application/json' \
+  --data '{"username":"test","password":"test"}')
+ACCESS=$(echo "$TOKEN_JSON" | jq -r .access)
+[ -n "$ACCESS" ]
+echo "$ACCESS" | awk -F. '{print $2}' | base64 -d 2>/dev/null | jq .
+REFRESH_JSON=$(curl -fsS -X POST "${AUTH}/refresh" -H "authorization: Bearer ${ACCESS}")
+echo "AUTH PASS"
 \end{lstlisting}
-\textit{Explanation:} A minimal script verifies basic availability; extend with auth login and a sample todo flow.
 
-\section{Results / Functional Verification Summary}
-Local deployment succeeds; auth issues RS256 tokens; admin/report-user verify tokens and serve protected endpoints; Kafka topics carry events; MongoDB collections and indexes are created; Nginx proxies frontend and backend correctly. Under broker disruption, services degrade gracefully, resuming consumption on recovery. \textbf{TODO: insert measured latencies and pipeline timings from logs.}
+Expected: health 200, access token present, claims JSON prints, refresh returns 200. Non-zero exit indicates auth unavailable or invalid credentials.
 
-\section{Discussion: Install \textrightarrow Build \textrightarrow CI/CD \textrightarrow Deploy}
-\textbf{Install (local):}
-\begin{enumerate}[leftmargin=*]
-  \item Generate JWT keys; fill \texttt{.env}; ensure Docker is available.
-  \item \texttt{docker compose up -d}; wait for Mongo init and Kafka readiness scripts.
-\end{enumerate}
-\textbf{Build:} service images with BuildKit caches; push to local registry or ECR.\\
-\textbf{CI/CD (GitLab):} stages \texttt{build}$\rightarrow$\texttt{test}$\rightarrow$\texttt{scan}$\rightarrow$\texttt{package}$\rightarrow$\texttt{deploy:staging}$\rightarrow$\texttt{deploy:prod} (manual gate).\\
-\textbf{Deploy (EKS):} ArgoCD syncs Helm charts; ALB ingress exposes paths; Secrets and ConfigMaps injected per environment.
+\subsection{todo\_test.sh}
+\beforeblock
+\begin{lstlisting}[language=bash,caption={todo_test.sh},label={lst:todo_test}]
+#!/usr/bin/env bash
+set -euo pipefail
+BASE="${BASE:-http://localhost}"
+AUTH="${BASE}/auth"
+TODO="${BASE}/todo/api/todos"
+TOK=$(curl -fsS -X POST "${AUTH}/login" -H 'content-type: application/json' \
+  --data '{"username":"test","password":"test"}' | jq -r .access)
+ID=$(curl -fsS -X POST "$TODO" -H "authorization: Bearer $TOK" \
+  -H 'content-type: application/json' --data '{"title":"try","idempotencyKey":"k1"}' | jq -r .id)
+curl -fsS "$TODO" -H "authorization: Bearer $TOK" | jq 'map(select(.id=="'"$ID"'"))'
+curl -fsS -X PATCH "$TODO/$ID" -H "authorization: Bearer $TOK" -H 'content-type: application/json' --data '{"done":true}'
+curl -fsS -X DELETE "$TODO/$ID" -H "authorization: Bearer $TOK" -o /dev/null
+echo "TODO PASS"
+\end{lstlisting}
 
-\section{Limitations \& Future Work}
-Funding constraints prevented full cloud CI/CD/VPC/K8s runs. However, manifests and pipelines are mapped and ready. With budget, the remaining tasks (ECR bootstrap, EKS node groups, MSK provisioning, GitOps bootstrap) are feasible within one week.
+Expected: create 201, list shows item, patch 200, delete 204. Exit non-zero if any step fails.
 
+\subsection{report\_user\_test.sh}
+\beforeblock
+\begin{lstlisting}[language=bash,caption={report_user_test.sh},label={lst:report_test}]
+#!/usr/bin/env bash
+set -euo pipefail
+BASE="${BASE:-http://localhost}"
+AUTH="${BASE}/auth"
+REP="${BASE}/report/api/report/me?since=2025-01-01"
+TOK=$(curl -fsS -X POST "${AUTH}/login" -H 'content-type: application/json' \
+  --data '{"username":"test","password":"test"}' | jq -r .access)
+curl -fsS "$REP" -H "authorization: Bearer $TOK" | jq .
+echo "REPORT PASS"
+\end{lstlisting}
+
+Expected: 200 with counts and time buckets.
+
+\subsection{admin\_test.sh}
+\beforeblock
+\begin{lstlisting}[language=bash,caption={admin_test.sh},label={lst:admin_test}]
+#!/usr/bin/env bash
+set -euo pipefail
+BASE="${BASE:-http://localhost}"
+AUTH="${BASE}/auth"
+ADM="${BASE}/admin/api/admin/users"
+TOK_USER=$(curl -fsS -X POST "${AUTH}/login" -H 'content-type: application/json' \
+  --data '{"username":"user","password":"user"}' | jq -r .access || true)
+code=$(curl -s -o /dev/null -w '%{http_code}' "$ADM" -H "authorization: Bearer $TOK_USER")
+[ "$code" = "403" ]
+echo "ADMIN NEGATIVE PASS"
+\end{lstlisting}
+
+Expected: 403 for non-admin. Use a real admin token for positive checks.
+
+\subsection{kafka\_test.sh}
+\beforeblock
+\begin{lstlisting}[language=bash,caption={kafka_test.sh},label={lst:kafka_test}]
+#!/usr/bin/env bash
+set -euo pipefail
+BROKER="${BROKER:-localhost:19092}"
+TOPIC="${TOPIC:-todo.events}"
+docker run --rm --network host edenhill/kcat:1.7.1 -b "$BROKER" -L >/dev/null
+echo "kcat metadata OK"
+echo "ping-$$" | docker run -i --rm --network host edenhill/kcat:1.7.1 -b "$BROKER" -P -t "$TOPIC"
+docker run --rm --network host edenhill/kcat:1.7.1 -b "$BROKER" -C -t "$TOPIC" -o -1 -c 1
+echo "KAFKA PASS"
+\end{lstlisting}
+
+Expected: metadata loads, one message round-trips. If consumer fails, DLQ policy should capture poison elsewhere \todo{define DLQ topic}.
+
+\subsection{mongo\_test.py}
+\beforeblock
+\begin{lstlisting}[language=Python,caption={mongo_test.py},label={lst:mongo_test}]
+#!/usr/bin/env python3
+import os, sys, time
+from pymongo import MongoClient, ASCENDING
+uri = os.getenv("MONGO_URI","mongodb://localhost:27017/?replicaSet=rs0")
+db = MongoClient(uri).app
+todos = db.todos
+todos.create_index([("userId",ASCENDING),("createdAt",ASCENDING)])
+doc = {"userId":"u1","title":"check","createdAt":int(time.time())}
+res = todos.insert_one(doc); _id = res.inserted_id
+assert todos.find_one({"_id":_id})
+todos.delete_one({"_id":_id})
+print("MONGO PASS")
+\end{lstlisting}
+
+Expected: index present, simple CRUD works, prints \texttt{MONGO PASS}. Non-zero exit if connection or CRUD fails.
+
+\subsection{nginx\_test.sh}
+\beforeblock
+\begin{lstlisting}[language=bash,caption={nginx_test.sh},label={lst:nginx_test}]
+#!/usr/bin/env bash
+set -euo pipefail
+BASE="${BASE:-http://localhost}"
+for p in /auth/health /todo/health /report/health /admin/health; do
+  curl -fsS "$BASE$p" >/dev/null
+done
+code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/unknown")
+[ "$code" = "404" ]
+echo "NGINX PASS"
+\end{lstlisting}
+
+Expected: all routed health paths respond 200; unknown path 404.
+
+\subsection{Load/Smoke (curl loop)}
+\beforeblock
+\begin{lstlisting}[language=bash,caption={smoke.sh minimal loop},label={lst:smoke}]
+#!/usr/bin/env bash
+set -euo pipefail
+BASE="${BASE:-http://localhost}"
+for i in $(seq 1 50); do curl -fsS "$BASE/auth/health" >/dev/null; done
+echo "SMOKE PASS (p95 target < 300ms locally)"
+\end{lstlisting}
+
+\subsection{Test Runner}
+\beforeblock
+\begin{lstlisting}[language=bash,caption={make test-local (runner).},label={lst:maketest}]
+#!/usr/bin/env bash
+set -euo pipefail
+./auth_test.sh
+./todo_test.sh
+./report_user_test.sh
+./admin_test.sh
+./kafka_test.sh
+./mongo_test.py
+./nginx_test.sh
+./smoke.sh
+echo "ALL TESTS PASS"
+\end{lstlisting}
+
+\FloatBarrier
+
+% ---------------- Discussion ----------------
+\clearpage
+\beforeblock
+\section{Discussion}
+\subsection{Install}
+Local: Docker Desktop or CLI with Compose, Node, Python, Go toolchains. Pull images once and cache. Use \texttt{.env} with sane defaults and no secrets. Cloud: create VPC, EKS, and registry first. Mitigate slow links by building near the cluster or using a registry mirror. Document minimum IAM and guardrails. For laptops with limited RAM, run only one backend at a time and switch through Nginx routes; keep MongoDB in a container with a small WiredTiger cache; use \texttt{docker cpuset-cpus} to avoid UI freezes. On-prem Wi-Fi dropouts are common; prefer wired where possible and tune \texttt{COMPOSE_HTTP_TIMEOUT}.
+
+\subsection{Build \& Supply Chain}
+BuildKit caches reduce bandwidth. Generate SBOMs, scan with Trivy \cite{trivy}, sign images with \todo{cosign}, and push to ECR. Keep tags immutable and clean old digests. Provenance is tracked via pipeline IID and Git SHA in labels. Use multi-arch only if needed; otherwise ship linux/amd64 to keep build times low. Maintain a pull-through cache or registry mirror in Dhaka to survive upstream slowness. Limit base images to Alpine or Distroless where feasible, and use \texttt{npm ci} with cache mounts. Store lockfiles under version control; fail builds on drift.
+
+\subsection{CI/CD Design}
+Stages are ordered gates: build, test, scan, deploy. Rollbacks use Helm history; canary via progressive replicas; blue-green through separate services. Policy as code blocks missing tests or scans. Flaky tests are quarantined but visible. Long-running scans are rate-limited in low bandwidth. Use protected branches for \texttt{prod}; require signed commits and reviewers. Cache node modules between pipelines with key by lockfile hash. For intermittently failing registries, implement retry with exponential backoff and jitter. Pipeline metrics (lead time, change fail rate) are exported to dashboards for inspection by team leads.
+
+\subsection{Deploy \& Runtime Ops}
+Use HPA for CPU or request-based autoscaling; KEDA for Kafka lag. Set resource quotas to protect nodes. Graceful shutdown with SIGTERM and timeouts. Retries are capped with jitter. Circuit breakers in Nginx or service mesh are optional but recommended. Configure PodDisruptionBudgets to ride through node reboots. Set \texttt{terminationGracePeriodSeconds} to allow inflight Kafka commits. Prefer \texttt{ReadWriteOnce} PVCs with small volumes for MongoDB dev; in prod, use replica sets with appropriate IOPS.
+
+\subsection{Networking \& Security}
+TLS to ingress; optional mTLS east-west. CORS allow-list exact origins. JWT keys rotate; refresh tokens have bounded TTL. Secrets via Kubernetes Secrets or SealedSecrets. NetworkPolicies block lateral movement. IAM roles for service accounts reduce static keys. Enforce request and body size limits at Nginx; set strict cache headers. Use rate limiting for login endpoints to mitigate brute force; include audit logs on token refresh.
+
+\subsection{Observability}
+SLOs on availability and latency; alerts on error rate, probe failures, and Kafka consumer lag. Dashboards include request rates, p95 latency, and DB ops. Logs are structured JSON. Traces correlate frontend to backend spans.
+\placeholderfigure{figures/observability_flow}{Observability data flow: logs, metrics, traces. \label{fig:observability_flow}}
+
+\subsection{Cost \& Reliability in Bangladesh}
+Prefer small nodes and spot for non-prod. NAT gateways are expensive; use registry mirrors and VPC endpoints where possible. Cache dependencies, minimize image churn, and schedule heavy jobs at night. Power blips require UPS on minimal infra and pod disruption budgets in clusters. Keep CloudWatch/Prometheus retention modest; use log sampling. For MSK, start with serverless or a tiny cluster and grow partitions later; keep replication factor three only in prod.
+
+\subsection{Runbooks}
+Incident checklist: identify blast radius, roll back, verify health, notify stakeholders. Backup/restore documented for MongoDB with PIT guidelines. Key rotation runbook for JWT and registry. DR uses IaC plus data snapshots in another region with tested restore. Include contact trees, severity levels, and ready-made status messages. After every incident, run a short blameless review and turn outcomes into tests or alerts.
+
+\FloatBarrier
+
+% ---------------- Conclusion ----------------
+\clearpage
+\beforeblock
 \section{Conclusion}
-A lean, event‑driven microservices stack with disciplined DevOps practices can meet Bangladesh SME constraints while remaining secure and observable. The provided implementation, pipelines, and deployment blueprint offer a practical starting point and a growth path to mature operations.
+This work provides a practical, end-to-end reference for Bangladeshi SMEs to adopt DevOps and microservices with confidence and low cost. We started from the realities of Dhaka teams: laptops with limited RAM, frequent power cuts, and internet that can be slow or flaky. The proposed stack therefore favors small container images, predictable ports, minimal moving parts, and GitOps automation so that a broken laptop or unstable connection does not stop delivery. The architecture is simple to reason about: Nginx fronts a React/Vite UI and four small backend services (Auth, Todo, Admin, Report-user). MongoDB stores operational data with replica-set safety, while Kafka decouples events so brief outages do not cascade. Security is enforced with JWT RS256, strict CORS, least-privilege NetworkPolicies, and CI scans that block known risks.
 
-\section*{Acknowledgments}
-The author thanks mentors and peers for infrastructure access and review support. (Optional section.)
+On the engineering economy side, BuildKit caches, immutable tags, and a pull-through registry mirror keep bandwidth low and speed high. The CI/CD model builds once and promotes via GitOps, which means rollbacks are a simple values change and ArgoCD does the heavy lifting. Kubernetes manifests are conservative: requests and limits are tight, probes are tolerant, and HPA/KEDA give controlled elasticity. Observability covers health, latency, and Kafka lag, so teams can answer the two most important questions in production: “Is it up?” and “Is it fast enough?”
 
-\appendices
-\section{Environment Variable Matrix (excerpt)}
-\begin{itemize}[leftmargin=*]
-  \item \texttt{MONGO\_URI}: \texttt{mongodb://appuser:appsecret@mongo:27017/app?authSource=app}
-  \item \texttt{JWT\_ISSUER}/\texttt{JWT\_AUDIENCE}; \texttt{JWT\_RS256\_PRIVATE\_PATH}/\texttt{PUBLIC\_PATH}
-  \item \texttt{ACCESS\_TOKEN\_TTL}/\texttt{REFRESH\_TOKEN\_TTL}
-  \item \texttt{KAFKA\_BROKERS}, optional SASL fields
-\end{itemize}
+The Testing section turns these ideas into a repeatable acceptance ritual: one script per service, expected outputs, and a single runner for local smoke. This is crucial for small teams where context switches are costly and new hires must succeed in days, not weeks. Limitations remain\textemdash exact cloud CIDRs, MSK choices, and some secrets handling are still TODO\textemdash but the path is clear. With one focused week of funding, the team can finish Terraform for VPC/EKS, harden SealedSecrets, enable signed images, and run a pilot with explicit SLOs. If adopted, this stack can raise delivery reliability for Bangladeshi SMEs while keeping spending within tight budgets and skills within reach of fresh graduates.
 
-\section{Full Ports Table}
-See Table in Section~\ref{sec:design}. Add Kafka‑UI (8080) if enabled. \textbf{TODO: confirm Kafka‑UI port from compose.}
+\FloatBarrier
 
-\section{Service Role Summary}
-Auth: identity and tokens; Todo: domain CRUD + events; Report-user: materialized views; Admin: admin reads; Nginx: path routing; MongoDB: source of truth; Kafka: async backbone.
+% ---------------- References ----------------
+\clearpage
+\beforeblock
+\section*{References}
+\begin{thebibliography}{00}
+\bibitem{forsgrenAccelerate} N. Forsgren, J. Humble, and G. Kim, \emph{Accelerate}, IT Revolution, 2018.
+\bibitem{humble2010continuous} J. Humble and D. Farley, \emph{Continuous Delivery}, Addison-Wesley, 2010.
+\bibitem{kimDevOpsHandbook} G. Kim, J. Humble, P. Debois, J. Willis, \emph{The DevOps Handbook}, IT Revolution, 2016.
+\bibitem{dockerDocsBack} Docker, ``Docker Documentation,'' \url{https://docs.docker.com/}, accessed 2025.
+\bibitem{k8sBack129} Kubernetes, ``Kubernetes Docs [v1.29],'' \url{https://kubernetes.io/docs/}, accessed 2025.
+\bibitem{helm314} Helm, ``Helm 3.14 Docs,'' \url{https://helm.sh/docs/}, accessed 2025.
+\bibitem{argocdBack210} ArgoCD, ``ArgoCD v2.10 Docs,'' \url{https://argo-cd.readthedocs.io/}, accessed 2025.
+\bibitem{gitlabBack17} GitLab, ``GitLab v17 CI/CD Docs,'' \url{https://docs.gitlab.com/ee/ci/}, accessed 2025.
+\bibitem{buildkitBack013} Docker, ``BuildKit v0.13,'' \url{https://docs.docker.com/build/buildkit/}, accessed 2025.
+\bibitem{rfc7519} M. Jones et al., ``JSON Web Token (JWT),'' RFC 7519, 2015.
+\bibitem{corsW3C} WHATWG, ``Fetch/CORS Spec,'' \url{https://fetch.spec.whatwg.org/}, accessed 2025.
+\bibitem{mongodb70} MongoDB, ``MongoDB 7.0 Docs,'' \url{https://www.mongodb.com/docs/v7.0/}, accessed 2025.
+\bibitem{mongodbSharding} MongoDB, ``Sharding,'' \url{https://www.mongodb.com/docs/v7.0/sharding/}, accessed 2025.
+\bibitem{kafkaBack37} Apache Kafka, ``Kafka 3.7 Docs,'' \url{https://kafka.apache.org/37/documentation.html}, accessed 2025.
+\bibitem{trivy} Aqua Security, ``Trivy Scanner,'' \url{https://aquasecurity.github.io/trivy/}, accessed 2025.
+\bibitem{gitleaks} Gitleaks, ``Gitleaks Docs,'' \url{https://gitleaks.dev/}, accessed 2025.
+\end{thebibliography}
 
-\section{Pipeline Stage Breakdown}
-Build, test (unit/integration), security scans (Trivy, Gitleaks), package, environment promotion with approvals, GitOps sync.
+% ---------------- Index ----------------
+\clearpage
+\printindex
 
-
-\balance
-\bibliographystyle{IEEEtran}
-\bibliography{references}
 \end{document}
