@@ -61,4 +61,3 @@ create_topic "${KAFKA_TOPIC_ADMIN_AUDIT:-admin.audit}${SUF}" 1 3
 
 log "topics ready"
 exit 0
-
